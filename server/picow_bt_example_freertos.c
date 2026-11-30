@@ -22,6 +22,7 @@
 
 int btstack_main(int argc, const char * argv[]);
 static btstack_packet_callback_registration_t hci_event_callback_registration;
+static uint8_t num_devices_connected = 0;
 
 static void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packet, uint16_t size){
     UNUSED(size);
@@ -34,6 +35,27 @@ static void packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *packe
             gap_local_bd_addr(local_addr);
             printf("BTstack up and running on %s.\n", bd_addr_to_str(local_addr));
             break;
+
+        case HCI_EVENT_DISCONNECTION_COMPLETE:
+            num_devices_connected--;
+            printf("Device handle 0x%04x disconnected, reason 0x%02x: %u devices connected\n", 
+                hci_event_disconnection_complete_get_connection_handle(packet), 
+                hci_event_disconnection_complete_get_reason(packet),
+                num_devices_connected
+            );
+            break;
+
+        case HCI_EVENT_LE_META:
+            if (hci_event_le_meta_get_subevent_code(packet) == HCI_SUBEVENT_LE_CONNECTION_COMPLETE) {
+                num_devices_connected++;
+                printf("Device handle 0x%04x connected with %dms latency: %u devices connected\n", 
+                    hci_subevent_le_connection_complete_get_connection_handle(packet),
+                    hci_subevent_le_connection_complete_get_conn_latency(packet),
+                    num_devices_connected
+                );
+            }
+            break;
+
         default:
             break;
     }
