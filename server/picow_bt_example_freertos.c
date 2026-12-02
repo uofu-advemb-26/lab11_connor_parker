@@ -12,6 +12,7 @@
 #include "btstack_event.h"
 #include "pico/cyw43_arch.h"
 #include "picow_bt_example_common.h"
+#include "temp_sense.h"
 
 #ifndef RUN_FREERTOS_ON_CORE
 #define RUN_FREERTOS_ON_CORE 0
@@ -79,11 +80,25 @@ void main_task(__unused void *params)
     }
 }
 
+void temp_task(__unused void *params)
+{
+    temperature_setup();
+    float temp_c = 0.0;
+
+    while (true) {
+        temp_c = temperature_poll();
+        printf("System Temp: %4f Deg C\n", temp_c);
+        vTaskDelay(1000);
+    }
+}
+
 int main()
 {
     stdio_init_all();
     TaskHandle_t task;
+    TaskHandle_t temp_task_hdl;
     xTaskCreate(main_task, "TestMainThread", 1024, NULL, TEST_TASK_PRIORITY, &task);
+    xTaskCreate(temp_task, "TemperatureThread", 1024, NULL, TEST_TASK_PRIORITY, &temp_task_hdl);
     vTaskStartScheduler();
     return 0;
 }
