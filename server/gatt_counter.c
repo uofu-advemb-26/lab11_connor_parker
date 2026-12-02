@@ -223,7 +223,7 @@ static uint16_t att_read_callback(hci_con_handle_t connection_handle, uint16_t a
         return att_read_callback_handle_blob((const uint8_t *)counter_string, counter_string_len, offset, buffer, buffer_size);
     }
     if (att_handle = ATT_CHARACTERISTIC_ORG_BLUETOOTH_CHARACTERISTIC_TEMPERATURE_CELSIUS_01_VALUE_HANDLE) {
-        return att_read_callback_handle_blob((const uint8_t *)(temperature_poll()*100), sizeof(uint16_t), offset, buffer, buffer_size);
+        return att_read_callback_handle_little_endian_16((uint16_t)(temperature_poll()*100), offset, buffer, buffer_size);
     }
     return 0;
 }
